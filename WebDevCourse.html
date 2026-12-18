@@ -1,0 +1,946 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Interactive Quiz</title>
+
+<style>
+
+/* GENERAL SETTINGS */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+}
+
+/* NAVIGATION BAR */
+
+.NavBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #a0968c;
+    padding: 9px 10px;
+    text-align: center;
+    z-index: 100;
+}
+
+.NavBar a {
+    color: black;
+    background-color: white;
+    text-decoration: underline;
+    padding: 15px 20px;
+    margin: 0 10px;
+    display: inline-block;
+    font-family: Arial, sans-serif;
+}
+
+.NavBar a:hover {
+    background-color: #AA4A44;
+    color: blue;
+}
+
+.NavBar .active {
+    background-color: #FAD5A5;
+}
+
+/* QUIZ CONTAINER */
+
+.quiz-container {
+    width: calc(100% - 30px);
+    max-width: 700px;
+    margin: 140px auto 50px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+h1 {
+    color: #AA4A44;
+    text-decoration: underline;
+}
+
+.quiz-description {
+    color: #666;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+/* PROGRESS */
+
+.progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #AA4A44;
+    transition: width 0.3s;
+}
+
+/* QUESTION BOX */
+
+.question-box {
+    background: #f4f6f8;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.question-box h2 {
+    font-size: 21px;
+    color: #333;
+    overflow-wrap: break-word;
+}
+
+/* ANSWER BUTTONS */
+
+.answer-button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 16px;
+    margin: 12px 0;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+    touch-action: manipulation;
+}
+
+.answer-button:hover:not(:disabled) {
+    border-color: #AA4A44;
+    background: #fff4f2;
+}
+
+.answer-button:disabled {
+    cursor: default;
+}
+
+/* CORRECT AND WRONG ANSWERS */
+
+.correct {
+    background: #c8f7d0 !important;
+    border: 2px solid #28a745 !important;
+    color: #155724;
+}
+
+.wrong {
+    background: #f8cccc !important;
+    border: 2px solid #dc3545 !important;
+    color: #721c24;
+}
+
+/* FEEDBACK */
+
+#feedback {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 20px 0;
+    line-height: 1.5;
+}
+
+/* NEXT BUTTON */
+
+.next-button {
+    background: #AA4A44;
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    min-height: 48px;
+    touch-action: manipulation;
+}
+
+.next-button:hover {
+    background: #823530;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* RESULTS */
+
+#results h2 {
+    color: #AA4A44;
+    font-size: 28px;
+}
+
+#final-score {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* CONFETTI */
+
+#confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 999;
+}
+
+.confetti {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 14px;
+    animation: fall 4s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(900deg);
+        opacity: 0;
+    }
+}
+
+/* BIRTHDAY CAKE */
+
+#birthday-surprise {
+    display: none;
+    margin-top: 30px;
+    padding: 25px;
+    background: #fff4f2;
+    border-radius: 15px;
+}
+
+#birthday-surprise h2 {
+    color: #AA4A44;
+    line-height: 1.4;
+}
+
+.cake-area {
+    margin: 35px auto 20px;
+    width: 300px;
+    max-width: 100%;
+    position: relative;
+}
+
+.candles {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    justify-items: center;
+    gap: 12px 4px;
+    width: 260px;
+    max-width: 100%;
+    margin: 0 auto -3px;
+}
+
+.candle {
+    width: 15px;
+    height: 55px;
+    min-height: 55px;
+    border: none;
+    border-radius: 4px 4px 2px 2px;
+    background: repeating-linear-gradient(
+        45deg,
+        #f6a6b5,
+        #f6a6b5 5px,
+        white 5px,
+        white 10px
+    );
+    position: relative;
+    cursor: pointer;
+    padding: 0;
+    touch-action: manipulation;
+}
+
+.candle:nth-child(even) {
+    background: repeating-linear-gradient(
+        45deg,
+        #9b8bd6,
+        #9b8bd6 5px,
+        white 5px,
+        white 10px
+    );
+}
+
+.flame {
+    position: absolute;
+    width: 13px;
+    height: 20px;
+    background: #ffb52e;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    top: -22px;
+    left: 1px;
+    box-shadow: 0 0 12px #ff9d00;
+    animation: flicker 0.5s infinite alternate;
+}
+
+@keyframes flicker {
+    from {
+        transform: rotate(-45deg) scale(1);
+    }
+    to {
+        transform: rotate(-40deg) scale(1.12);
+    }
+}
+
+.candle.blown-out .flame {
+    display: none;
+}
+
+.candle.blown-out::after {
+    content: "💨";
+    position: absolute;
+    top: -25px;
+    left: -4px;
+    font-size: 17px;
+}
+
+.cake-top {
+    height: 35px;
+    background: #ffd6df;
+    border-radius: 50%;
+    position: relative;
+    z-index: 2;
+    border-bottom: 5px solid #e9a5b4;
+}
+
+.cake-body {
+    height: 85px;
+    background: linear-gradient(#f5a9b8, #e98299);
+    border-radius: 0 0 18px 18px;
+    position: relative;
+    margin-top: -15px;
+    box-shadow: 0 8px 0 #d66f85;
+}
+
+.cake-body::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 0;
+    width: 100%;
+    height: 12px;
+    background: #fff0f2;
+    border-radius: 50%;
+}
+
+.cake-plate {
+    width: 110%;
+    height: 15px;
+    background: #ddd;
+    border-radius: 50%;
+    margin-left: -5%;
+    margin-top: 8px;
+}
+
+#candles-left {
+    color: #AA4A44;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+#birthday-message {
+    display: none;
+    color: #AA4A44;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media screen and (max-width: 768px) {
+
+    .NavBar {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .NavBar a {
+        margin: 0;
+        padding: 10px 8px;
+        font-size: 12px;
+        flex: 1 1 40%;
+        text-align: center;
+    }
+
+    .quiz-container {
+        width: calc(100% - 20px);
+        margin: 20px auto;
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+
+    h1 {
+        font-size: 25px;
+        line-height: 1.4;
+    }
+
+    .quiz-description {
+        font-size: 14px;
+    }
+
+    .question-box {
+        padding: 18px 12px;
+    }
+
+    .question-box h2 {
+        font-size: 18px;
+    }
+
+    .answer-button {
+        padding: 14px 10px;
+        font-size: 15px;
+    }
+
+    #results h2 {
+        font-size: 23px;
+    }
+
+    #final-score {
+        font-size: 21px;
+    }
+
+    #birthday-surprise {
+        padding: 18px 10px;
+    }
+
+    #birthday-surprise h2 {
+        font-size: 21px;
+    }
+
+    .cake-area {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .candles {
+        width: 90%;
+        gap: 12px 3px;
+    }
+
+    .candle {
+        width: 14px;
+    }
+
+    #birthday-message {
+        font-size: 18px;
+    }
+}
+
+/* SMALLER PHONES */
+
+@media screen and (max-width: 380px) {
+
+    .NavBar a {
+        font-size: 11px;
+        padding: 9px 5px;
+    }
+
+    .quiz-container {
+        padding: 16px 10px;
+    }
+
+    .question-box h2 {
+        font-size: 16px;
+    }
+
+    .candles {
+        width: 100%;
+        gap: 12px 2px;
+    }
+
+    .candle {
+        width: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="confetti-container"></div>
+
+<!-- NAVIGATION -->
+
+<div class="NavBar">
+
+    <a href="index.html">First Page of this homage to you</a>
+
+    <a href="Requirements.html">Second page of this homage to you</a>
+
+    <a href="Application.html">3rd Page / Moments of us together</a>
+
+    <a class="active" href="WebDevCourse.html">4th page / Quiz</a>
+
+</div>
+
+
+<!-- QUIZ -->
+
+<div class="quiz-container">
+
+    <h1>Melisa Knowledge Quiz</h1>
+
+    <p class="quiz-description">
+        Test your knowledge and see how much you know Melisa.
+        Choose the correct answer for each question.
+    </p>
+
+    <div id="quiz">
+
+        <div class="progress">
+            <span id="question-number">Question 1</span>
+            <span id="score">Score: 0</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-box">
+            <h2 id="question-text">Your question goes here</h2>
+        </div>
+
+        <div id="answer-buttons"></div>
+
+        <p id="feedback"></p>
+
+        <button class="next-button hidden"
+                id="next-button"
+                onclick="nextQuestion()">
+            Next Question
+        </button>
+
+    </div>
+
+
+    <!-- FINAL RESULTS -->
+
+    <div id="results" class="hidden">
+
+        <h2>Quiz Completed!</h2>
+
+        <p id="final-score"></p>
+
+        <p id="result-message"></p>
+
+        <button class="next-button" onclick="restartQuiz()">
+            Restart Quiz
+        </button>
+
+        <!-- BIRTHDAY SURPRISE -->
+
+        <div id="birthday-surprise">
+
+            <h2>🎉 YOU GOT EVERYTHING RIGHT! 🎉</h2>
+
+            <p>You know Melisa perfectly! Now it's time to make a wish.</p>
+
+            <p>Click each of the 19 candles to blow them out!</p>
+
+            <div class="cake-area">
+
+                <div class="candles" id="candles"></div>
+
+                <div class="cake-top"></div>
+                <div class="cake-body"></div>
+                <div class="cake-plate"></div>
+
+            </div>
+
+            <p id="candles-left">19 candles remaining</p>
+
+            <p id="birthday-message">
+                🎂 HAPPY 19TH BIRTHDAY MELISA! ❤️
+                <br>
+                I hope all your wishes come true.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* QUESTIONS */
+
+const questions = [
+
+    {
+        question: "What is Melisa's fav thing to do",
+        answers: ["Play", "😮‍💨", "Call", "Work"],
+        correct: 1
+    },
+
+    {
+        question: "What social media app does Melisa use the most",
+        answers: ["Snapchat", "Facebook", "Tiktok", "X/Twitter"],
+        correct: 2
+    },
+
+    {
+        question: "Who is Melisa's baby",
+        answers: ["Doc", "Bella", "Tavon", "Soup"],
+        correct: 1
+    },
+
+    {
+        question: "What is Melisa's fav colour",
+        answers: ["Purple", "Green", "Red", "Pink"],
+        correct: 3
+    },
+
+    {
+        question: "What does Melisa prefer to do",
+        answers: ["Calling", "Texting"],
+        correct: 0
+    }
+
+];
+
+
+/* QUIZ VARIABLES */
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionText = document.getElementById("question-text");
+const answerButtons = document.getElementById("answer-buttons");
+const feedback = document.getElementById("feedback");
+const nextButton = document.getElementById("next-button");
+
+
+/* SHOW QUESTION */
+
+function showQuestion() {
+
+    answered = false;
+
+    const question = questions[currentQuestion];
+
+    questionText.textContent = question.question;
+
+    document.getElementById("question-number").textContent =
+        "Question " + (currentQuestion + 1) + " / " + questions.length;
+
+    document.getElementById("score").textContent =
+        "Score: " + score;
+
+    document.getElementById("progress-fill").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    answerButtons.innerHTML = "";
+
+    feedback.textContent = "";
+
+    nextButton.classList.add("hidden");
+
+    question.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.textContent = answer;
+
+        button.classList.add("answer-button");
+
+        button.onclick = () => selectAnswer(index, button);
+
+        answerButtons.appendChild(button);
+
+    });
+
+}
+
+
+/* CHECK ANSWERS */
+
+function selectAnswer(selected, selectedButton) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const correctAnswer = questions[currentQuestion].correct;
+
+    const buttons = answerButtons.children;
+
+    if (selected === correctAnswer) {
+
+        score++;
+
+        selectedButton.classList.add("correct");
+
+        feedback.textContent = "Correct! Well done!";
+
+        feedback.style.color = "#28a745";
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        feedback.textContent =
+            "Incorrect! The correct answer is highlighted in green.";
+
+        feedback.style.color = "#dc3545";
+
+        buttons[correctAnswer].classList.add("correct");
+
+    }
+
+    for (let button of buttons) {
+        button.disabled = true;
+    }
+
+    document.getElementById("score").textContent =
+        "Score: " + score;
+
+    nextButton.classList.remove("hidden");
+
+}
+
+
+/* NEXT QUESTION */
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResults();
+
+    }
+
+}
+
+
+/* FINAL RESULTS */
+
+function showResults() {
+
+    document.getElementById("quiz").classList.add("hidden");
+
+    document.getElementById("results").classList.remove("hidden");
+
+    document.getElementById("progress-fill").style.width = "100%";
+
+    document.getElementById("final-score").textContent =
+        "You scored " + score + " out of " + questions.length + "!";
+
+    const percentage = (score / questions.length) * 100;
+
+    let message = "";
+
+    if (percentage === 100) {
+
+        message = "PERFECT SCORE! You know Melisa perfectly! ❤️";
+
+        document.getElementById("birthday-surprise").style.display = "block";
+
+        startConfetti();
+
+        createCandles();
+
+    } else if (percentage >= 60) {
+
+        message = "Well done! Ahh almost almost";
+
+        document.getElementById("birthday-surprise").style.display = "none";
+
+    } else {
+
+        message = "Keep practising! You don't know her at all my guy";
+
+        document.getElementById("birthday-surprise").style.display = "none";
+
+    }
+
+    document.getElementById("result-message").textContent = message;
+
+}
+
+
+/* CONFETTI ANIMATION */
+
+function startConfetti() {
+
+    const container = document.getElementById("confetti-container");
+
+    container.innerHTML = "";
+
+    const colours = [
+        "#AA4A44",
+        "#FAD5A5",
+        "#ff69b4",
+        "#ffd700",
+        "#9b8bd6",
+        "#28a745"
+    ];
+
+    for (let i = 0; i < 150; i++) {
+
+        const piece = document.createElement("div");
+
+        piece.classList.add("confetti");
+
+        piece.style.left = Math.random() * 100 + "vw";
+
+        piece.style.backgroundColor =
+            colours[Math.floor(Math.random() * colours.length)];
+
+        piece.style.animationDelay = Math.random() * 3 + "s";
+
+        piece.style.animationDuration =
+            (3 + Math.random() * 3) + "s";
+
+        container.appendChild(piece);
+
+    }
+
+    setTimeout(() => {
+        container.innerHTML = "";
+    }, 7000);
+
+}
+
+
+/* CREATE 19 INTERACTIVE CANDLES */
+
+function createCandles() {
+
+    const candlesContainer = document.getElementById("candles");
+
+    candlesContainer.innerHTML = "";
+
+    document.getElementById("candles-left").textContent =
+        "19 candles remaining";
+
+    document.getElementById("birthday-message").style.display = "none";
+
+    for (let i = 0; i < 19; i++) {
+
+        const candle = document.createElement("button");
+
+        candle.classList.add("candle");
+
+        candle.type = "button";
+
+        candle.setAttribute("aria-label", "Blow out candle " + (i + 1));
+
+        const flame = document.createElement("span");
+
+        flame.classList.add("flame");
+
+        candle.appendChild(flame);
+
+        candle.onclick = function () {
+
+            if (candle.classList.contains("blown-out")) return;
+
+            candle.classList.add("blown-out");
+
+            candle.disabled = true;
+
+            const remaining =
+                document.querySelectorAll(".candle:not(.blown-out)").length;
+
+            document.getElementById("candles-left").textContent =
+                remaining + (remaining === 1
+                    ? " candle remaining"
+                    : " candles remaining");
+
+            if (remaining === 0) {
+
+                document.getElementById("birthday-message").style.display = "block";
+
+                startConfetti();
+
+            }
+
+        };
+
+        candlesContainer.appendChild(candle);
+
+    }
+
+}
+
+
+/* RESTART QUIZ */
+
+function restartQuiz() {
+
+    currentQuestion = 0;
+
+    score = 0;
+
+    document.getElementById("quiz").classList.remove("hidden");
+
+    document.getElementById("results").classList.add("hidden");
+
+    document.getElementById("birthday-surprise").style.display = "none";
+
+    document.getElementById("confetti-container").innerHTML = "";
+
+    showQuestion();
+
+}
+
+
+/* START QUIZ */
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
