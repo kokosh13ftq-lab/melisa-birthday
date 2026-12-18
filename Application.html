@@ -1,0 +1,301 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moments of Us Together</title>
+
+    <style>
+
+        /* GENERAL SETTINGS */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 100px 20px 20px;
+        }
+
+        /* NAVIGATION BAR */
+
+        .NavBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #a0968c;
+            padding: 9px 10px;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .NavBar a {
+            color: black;
+            background-color: white;
+            text-decoration: underline;
+            padding: 15px 20px;
+            margin: 0 10px;
+            display: inline-block;
+            font-family: Arial, sans-serif;
+        }
+
+        .NavBar a:hover {
+            background-color: #AA4A44;
+            color: blue;
+        }
+
+        .NavBar .active {
+            background-color: #FAD5A5;
+        }
+
+        /* PAGE HEADING */
+
+        h2 {
+            text-align: center;
+            color: #AA4A44;
+            margin-bottom: 35px;
+        }
+
+        /* PHOTO CONTAINERS */
+
+        .photo-container {
+            width: 100%;
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .photo-container img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .photo-container h3 {
+            color: #AA4A44;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* PHOTO MESSAGES */
+
+        .photo-message {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #444;
+            text-align: center;
+            padding: 15px;
+            margin-top: 10px;
+            overflow-wrap: break-word;
+        }
+
+        /* WRITING SPACE */
+
+        .writing-space {
+            width: 100%;
+            min-height: 130px;
+            padding: 15px;
+            margin-top: 12px;
+            border: 2px solid #e0c9bd;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            resize: vertical;
+            background-color: #fffaf7;
+        }
+
+        .writing-space:focus {
+            outline: none;
+            border-color: #AA4A44;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media screen and (max-width: 768px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            /* Navigation becomes a flexible menu */
+
+            .NavBar {
+                position: relative;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .NavBar a {
+                margin: 0;
+                padding: 11px 8px;
+                font-size: 12px;
+                flex: 1 1 40%;
+                text-align: center;
+            }
+
+            /* Photos fit the phone screen */
+
+            .photo-container {
+                width: 100%;
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .photo-container img {
+                width: 100%;
+                height: auto;
+                object-fit: contain;
+            }
+
+            .photo-container h3 {
+                font-size: 19px;
+                margin-top: 15px;
+            }
+
+            .photo-message {
+                font-size: 14px;
+                line-height: 1.7;
+                padding: 8px 3px;
+            }
+
+            .writing-space {
+                font-size: 14px;
+            }
+        }
+
+        /* SMALLER PHONES */
+
+        @media screen and (max-width: 380px) {
+
+            .NavBar a {
+                font-size: 11px;
+                padding: 9px 5px;
+            }
+
+            .photo-container {
+                padding: 10px;
+            }
+
+            .photo-container h3 {
+                font-size: 17px;
+            }
+
+            .photo-message {
+                font-size: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <div class="NavBar">
+
+        <a href="index.html">
+            First Page of this homage to you
+        </a>
+
+        <a href="Requirements.html">
+            Second page of this homage to you
+        </a>
+
+        <a class="active" href="Application.html">
+            3rd Page / Moments of us together
+        </a>
+
+        <a href="WebDevCourse.html">
+            4th page / Quiz
+        </a>
+
+    </div>
+
+
+    <!-- FIRST PHOTOGRAPH -->
+
+    <div class="photo-container">
+
+        <img src="Melisabeatingme.png"
+             alt="A funny gaming moment together">
+
+        <h3>A Little Memory of Us ❤️</h3>
+
+        <p class="photo-message">
+            You beating me on sky which i thought was impoissible but somehow you did it
+        </p>
+
+    </div>
+
+
+    <!-- SECOND PHOTOGRAPH -->
+
+    <div class="photo-container">
+
+        <img src="Melisaphoto.png"
+             alt="A lovely photograph of us together">
+
+        <h3>Another Moment Together 💗</h3>
+
+        <p class="photo-message">
+            AWWW WE LOOOK SO CUTE TOGETHER HERE, YOU ALWAYS HAD THE BEST AVS NGL
+        </p>
+
+    </div>
+
+
+    <!-- THIRD PHOTOGRAPH -->
+
+    <div class="photo-container">
+
+        <img src="Melisasitting.png"
+             alt="A lovely photograph of us together">
+
+        <h3>Bossy asf 💗</h3>
+
+        <p class="photo-message">
+            LOOK AT UR BOSSY QUEEN ASS JUST SITTING WHILE IM BEHIND YOU 😭
+        </p>
+
+    </div>
+
+
+    <!-- FOURTH PHOTOGRAPH -->
+
+    <div class="photo-container">
+
+        <img src="melisawatching.png"
+             alt="A lovely photograph of us together">
+
+        <h3>You always killing me 💗</h3>
+
+        <p class="photo-message">
+            Pleaseee you could never kill me normally
+        </p>
+
+    </div>
+
+</body>
+</html>
+
